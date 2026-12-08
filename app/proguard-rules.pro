@@ -1,0 +1,1 @@
+-keep class com.brewledger.app.data.local.entity.** { *; }
