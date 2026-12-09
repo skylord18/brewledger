@@ -167,7 +167,20 @@ class BrewRepository @Inject constructor(
             } else {
                 coffeeIdMap[recipe.coffeeId] ?: return@forEach
             }
-            val newId = brewRecipeDao.insert(recipe.copy(id = 0L, coffeeId = mappedCoffeeId))
+            val safeSyncId = (recipe.syncId as String?).takeIf { !it.isNullOrBlank() }
+                ?: java.util.UUID.randomUUID().toString()
+            val safeUpdatedAt = if (recipe.updatedAtEpochMs > 0L) recipe.updatedAtEpochMs else System.currentTimeMillis()
+            val safeSyncState = (recipe.syncState as String?).takeIf { !it.isNullOrBlank() }
+                ?: com.brewledger.app.data.sync.SyncState.LOCAL_ONLY
+            val newId = brewRecipeDao.insert(
+                recipe.copy(
+                    id = 0L,
+                    coffeeId = mappedCoffeeId,
+                    syncId = safeSyncId,
+                    updatedAtEpochMs = safeUpdatedAt,
+                    syncState = safeSyncState
+                )
+            )
             recipeIdMap[recipe.id] = newId
             importedRecipes++
         }

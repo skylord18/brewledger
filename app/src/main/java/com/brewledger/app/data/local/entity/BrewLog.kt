@@ -4,7 +4,9 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.brewledger.app.data.sync.SyncState
 import java.time.LocalDateTime
+import java.util.UUID
 
 @Entity(
     tableName = "brew_logs",
@@ -24,7 +26,8 @@ import java.time.LocalDateTime
     ],
     indices = [
         Index(value = ["coffeeId"]),
-        Index(value = ["recipeId"])
+        Index(value = ["recipeId"]),
+        Index(value = ["syncId"])
     ]
 )
 data class BrewLog(
@@ -58,5 +61,10 @@ data class BrewLog(
     val defectTags: List<String> = emptyList(),
     // Detailed notes & generated suggestion
     val notes: String = "",
-    val suggestedNextAdjustment: String = ""
+    val suggestedNextAdjustment: String = "",
+    // Cloud-sync ready metadata
+    val syncId: String = UUID.randomUUID().toString(),
+    val updatedAtEpochMs: Long = System.currentTimeMillis(),
+    val syncState: String = SyncState.LOCAL_ONLY,
+    val isDeleted: Boolean = false
 )

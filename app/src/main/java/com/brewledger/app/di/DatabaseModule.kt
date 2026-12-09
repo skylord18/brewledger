@@ -2,12 +2,15 @@ package com.brewledger.app.di
 
 import android.content.Context
 import androidx.room.Room
+import com.brewledger.app.data.local.AppDatabaseMigrations
 import com.brewledger.app.data.local.BrewLedgerDatabase
 import com.brewledger.app.data.local.dao.BrewLogDao
 import com.brewledger.app.data.local.dao.BrewRecipeDao
 import com.brewledger.app.data.local.dao.BrewTrackDao
 import com.brewledger.app.data.local.dao.CoffeeBeanDao
 import com.brewledger.app.data.local.dao.GrinderProfileDao
+import com.brewledger.app.data.sync.CloudSyncPort
+import com.brewledger.app.data.sync.OfflineNoOpCloudSyncPort
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,8 +29,14 @@ object DatabaseModule {
             context,
             BrewLedgerDatabase::class.java,
             "brewledger.db"
-        ).fallbackToDestructiveMigration().build()
+        )
+            .addMigrations(*AppDatabaseMigrations.ALL_MIGRATIONS)
+            .build()
     }
+
+    @Provides
+    @Singleton
+    fun provideCloudSyncPort(offlinePort: OfflineNoOpCloudSyncPort): CloudSyncPort = offlinePort
 
     @Provides
     fun provideCoffeeBeanDao(db: BrewLedgerDatabase): CoffeeBeanDao = db.coffeeBeanDao()

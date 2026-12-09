@@ -16,8 +16,8 @@ import com.brewledger.app.data.local.entity.GrinderProfile
 
 @Database(
     entities = [CoffeeBean::class, BrewRecipe::class, BrewLog::class, BrewTrack::class, GrinderProfile::class],
-    version = 5,
-    exportSchema = false
+    version = 6,
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class BrewLedgerDatabase : RoomDatabase() {

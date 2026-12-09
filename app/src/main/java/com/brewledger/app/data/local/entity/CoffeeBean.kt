@@ -1,11 +1,17 @@
 package com.brewledger.app.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.brewledger.app.data.sync.SyncState
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.util.UUID
 
-@Entity(tableName = "coffee_beans")
+@Entity(
+    tableName = "coffee_beans",
+    indices = [Index(value = ["syncId"])]
+)
 data class CoffeeBean(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
@@ -24,7 +30,12 @@ data class CoffeeBean(
     val remainingGrams: Float = 250f,
     val bagPriceInr: Float = 0f,
     val bagTastingNotes: List<String> = emptyList(),
-    val isArchived: Boolean = false
+    val isArchived: Boolean = false,
+    // Cloud-sync ready metadata (offline-first UUID + LWW timestamp + soft-delete tombstone)
+    val syncId: String = UUID.randomUUID().toString(),
+    val updatedAtEpochMs: Long = System.currentTimeMillis(),
+    val syncState: String = SyncState.LOCAL_ONLY,
+    val isDeleted: Boolean = false
 ) {
     fun daysOffRoast(today: LocalDate = LocalDate.now()): Int =
         ChronoUnit.DAYS.between(roastDate, today).coerceAtLeast(0).toInt()
